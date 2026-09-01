@@ -1,2 +1,2 @@
-# *.docx diff=word
-# *.xlsx diff=excel
+*.docx diff=word
+*.xlsx diff=excel
