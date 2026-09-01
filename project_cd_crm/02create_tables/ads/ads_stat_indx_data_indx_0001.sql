@@ -1,0 +1,38 @@
+
+CREATE TABLE "crmdm"."ads_stat_indx_data_indx_0001" (
+	"indx_code" character varying(10 char) NULL,
+	"data_blng" character varying(20 char) NULL,
+	"statis_dim" character varying(10 char) NULL,
+	"statis_calib" character varying(20 char) NULL,
+	"curnt_val" numeric(20,2) NOT NULL,
+	"term_last_val" numeric(20,2) NOT NULL,
+	"mth_end_val" numeric(20,2) NOT NULL,
+	"yr_bgn_val" numeric(20,2) NOT NULL,
+	"data_date" character varying(10 char) NULL,
+	"persn_legal_bk_code" character varying(4 char) NULL
+)TABLESPACE sys_default;
+
+COMMENT ON TABLE "crmdm"."ads_stat_indx_data_indx_0001" IS '客户数指标数据统计';
+
+
+-- Column comments
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0001"."indx_code" IS '指标编码';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0001"."data_blng" IS '数据归属';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0001"."statis_dim" IS '统计维度';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0001"."statis_calib" IS '统计口径';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0001"."curnt_val" IS '本期值';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0001"."term_last_val" IS '上期值';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0001"."mth_end_val" IS '月末值';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0001"."yr_bgn_val" IS '年初值';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0001"."data_date" IS '数据日期';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0001"."persn_legal_bk_code" IS '法人行号';

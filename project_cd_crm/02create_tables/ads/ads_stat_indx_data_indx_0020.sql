@@ -1,0 +1,42 @@
+
+CREATE TABLE "crmdm"."ads_stat_indx_data_indx_0020" (
+	"indx_code" character varying(10 char) NOT NULL,
+	"data_blng" character varying(20 char) NOT NULL,
+	"statis_dim" character varying(10 char) NOT NULL,
+	"statis_calib" character varying(20 char) NOT NULL,
+	"curnt_val" numeric(20,2) NULL,
+	"term_last_val" numeric(20,2) NULL,
+	"mth_end_val" numeric(20,2) NULL,
+	"yr_bgn_val" numeric(20,2) NULL,
+	"data_date" character varying(10 char) NOT NULL,
+	"persn_legal_bk_code" character varying(4 char) NOT NULL
+)TABLESPACE sys_default;
+
+CREATE INDEX index_crmdm_ads_stat_indx_data_index_0020_1 ON crmdm.ads_stat_indx_data_indx_0020 USING btree (indx_code, data_blng, persn_legal_bk_code, statis_dim) TABLESPACE sys_default;
+
+CREATE INDEX index_crmdm_ads_stat_indx_data_index_0020_2 ON crmdm.ads_stat_indx_data_indx_0020 USING btree (data_date, indx_code, data_blng) TABLESPACE sys_default;
+
+COMMENT ON TABLE "crmdm"."ads_stat_indx_data_indx_0020" IS '储蓄存款余额月日均指标数据统计目标表';
+
+
+-- Column comments
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0020"."indx_code" IS '指标编码';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0020"."data_blng" IS '数据归属';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0020"."statis_dim" IS '统计维度';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0020"."statis_calib" IS '统计口径';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0020"."curnt_val" IS '本期值';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0020"."term_last_val" IS '上期值';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0020"."mth_end_val" IS '月末值';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0020"."yr_bgn_val" IS '年初值';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0020"."data_date" IS '数据日期';
+
+COMMENT ON COLUMN "crmdm"."ads_stat_indx_data_indx_0020"."persn_legal_bk_code" IS '法人行号';
