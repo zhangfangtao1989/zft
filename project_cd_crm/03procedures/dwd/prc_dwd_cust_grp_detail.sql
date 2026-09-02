@@ -3,13 +3,9 @@ CREATE OR REPLACE PROCEDURE "crmdm"."prc_dwd_cust_grp_detail"(v_sysdat varchar, 
   /*-- 作业名称: 加工客群客户明细数据
   -- 作业编号: PRC_DWD_CUST_GRP_DETAIL
   -- 处理周期: 每日
-  -- 来源表: DWD_CUST_MAN
-			DWS_CUST_ASSE_LIAB
-			DWS_CUST_LVL_INFO
-			DWS_CUST_LIFE_CYCLE_STAGE
-			DWD_SYS_ORG_JGCSV
-			ADS_STAT_INDX_DATA_HIS
-  -- 目标表: ADS_STAT_INDX_DATA_INDX_group
+  -- 来源表: CRM.CUST_GRP_INFO 
+            CRM.CUST_GRP_MBER 
+  -- 目标表: DWD_CUST_GRP_DETAIL
   --AUTHOR:张方涛
   --CREATE DATE: 20260821
   -- 适配数据库: Kingbase/Oracle兼容模式
@@ -30,7 +26,7 @@ CREATE OR REPLACE PROCEDURE "crmdm"."prc_dwd_cust_grp_detail"(v_sysdat varchar, 
   V_CREATR		VARCHAR(20);
   V_PERSN_LEGAL_BK_CODE	VARCHAR(4);
   V_GRP_RULE_SQL CLOB;
-  V_SQL			VARCHAR(2000);
+  V_SQL			VARCHAR(4000);
   
 BEGIN
   V_CURR_DATE := TO_DATE(V_SYSDAT, 'YYYYMMDD');

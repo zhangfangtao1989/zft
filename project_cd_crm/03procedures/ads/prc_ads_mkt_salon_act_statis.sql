@@ -5,13 +5,13 @@ CREATE OR REPLACE PROCEDURE "crmdm"."prc_ads_mkt_salon_act_statis"(v_sysdat varc
   -- 处理周期: 每日
   -- 来源表: DWD_SALON_CUST_DTL
 			DWS_CUST_ASSE_LIAB
-  -- 目标表: PRC_ADS_MKT_SALON_ACT_STATIS
+  -- 目标表: ADS_MKT_SALON_ACT_STATIS
   --AUTHOR:张方涛
   --CREATE DATE: 20260821
   -- 适配数据库: Kingbase/Oracle兼容模式
   */
   ------------------------------------------------------------------
-  V_PRC_DESC    VARCHAR(100) := '指标-贷款余额';
+  V_PRC_DESC    VARCHAR(100) := '沙龙活动客户AUM余额汇总';
   V_PRC_NAME    VARCHAR(64)  := 'PRC_ADS_MKT_SALON_ACT_STATIS';
   V_LOG_MSG     VARCHAR(4000);
   V_LOG_FLG     INTEGER;

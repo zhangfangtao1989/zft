@@ -68,8 +68,8 @@ BEGIN
       		  FROM CRM.MKT_TSK_INFO A
      		 INNER JOIN CRM.MKT_ACT_INFO B 
         		ON A.MKT_ACT_ID = B.MKT_ACT_ID
-       	  	   AND B.ACT_BGN_DATE >= V_SYSDAT 
-               AND B.ACT_END_DATE <=V_SYSDAT
+       	  	   AND B.ACT_BGN_DATE <= V_SYSDAT 
+               AND B.ACT_END_DATE >=V_SYSDAT
      		 INNER JOIN CRM.MKT_ACT_TARGT C
         	    ON A.MKT_ACT_ID  = C.MKT_ACT_ID) T 
       LEFT JOIN ADS_STAT_INDX_DATA T1
@@ -113,8 +113,8 @@ BEGIN
       		  FROM CRM.MKT_TSK_INFO A
      		 INNER JOIN CRM.MKT_ACT_INFO B 
         		ON A.MKT_ACT_ID = B.MKT_ACT_ID
-       	  	   AND B.ACT_BGN_DATE >= V_SYSDAT 
-               AND B.ACT_END_DATE <=V_SYSDAT
+       	  	   AND B.ACT_BGN_DATE <= V_SYSDAT 
+               AND B.ACT_END_DATE >=V_SYSDAT
      		 INNER JOIN CRM.MKT_ACT_TARGT C
         	    ON A.MKT_ACT_ID  = C.MKT_ACT_ID
         	 INNER JOIN DWD_SYS_ORG_JGCSV D 
