@@ -32,6 +32,11 @@ CREATE OR REPLACE PROCEDURE "crmdm"."prc_ads_stat_indx_data_indx_0002"(v_sysdat 
   V_LAST_YEAR	VARCHAR(8);
   
 BEGIN
+
+  IF V_SYSDAT IS NULL OR NOT REGEXP_LIKE(V_SYSDAT, '^[0-9]{8}$') THEN
+    RAISE_APPLICATION_ERROR(-20001, 'V_SYSDAT必须为YYYYMMDD格式');
+  END IF;
+
   V_CURR_DATE := TO_DATE(V_SYSDAT, 'YYYYMMDD');
   V_LAST_DAY := sys_fun_deal_date(V_SYSDAT,1);
   V_LAST_MTH := sys_fun_deal_date(V_SYSDAT,2);

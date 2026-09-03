@@ -27,6 +27,11 @@ CREATE OR REPLACE PROCEDURE "crmdm"."prc_ads_mkt_act_tsk_mon_zb"(v_sysdat varcha
   V_CURR_DATE   DATE;
 
 BEGIN
+
+  IF V_SYSDAT IS NULL OR NOT REGEXP_LIKE(V_SYSDAT, '^[0-9]{8}$') THEN
+    RAISE_APPLICATION_ERROR(-20001, 'V_SYSDAT必须为YYYYMMDD格式');
+  END IF;
+
   V_CURR_DATE := TO_DATE(V_SYSDAT, 'YYYYMMDD');
   ------------------------------------------------------------------
   -- 1. 第1步：清空营销活动任务监控数据

@@ -1,18 +1,18 @@
-CREATE OR REPLACE PROCEDURE "crmdm"."prc_dwd_prdkt_info_insert"(v_sysdat varchar, outcde OUT integer) AS 
+CREATE OR REPLACE PROCEDURE "crmdm"."prc_ads_cust_chnl_use_insert"(v_sysdat varchar, outcde OUT integer) AS 
   ------------------------------------------------------------------
-  /* -- 作业名称: 产品信息表 DWD_PRDKT_INFO表数据插入CRM库
-  -- 作业编号: PRC_DWD_PRDKT_INFO_INSERT
+  /* -- 作业名称: 客户渠道使用 DWS_CUST_CHNL_USE表数据插入CRM库
+  -- 作业编号: PRC_ADS_CUST_CHNL_USE_INSERT
   -- 处理周期: 每日
-  -- 来源表: DWD_PRDKT_INFO
-  -- 目标表: PRDKT_INFO
-  -- 数据处理: 增量
+  -- 来源表: DWS_CUST_CHNL_USE
+  -- 目标表: CUST_CHNL_USE_B
+  -- 数据处理: 全量
   -- AUTHOR: 张方涛
   -- CREATE_DATE: 20260827
   -- 适配数据库: Kingbase/Oracle兼容模式
   */
   ------------------------------------------------------------------
-  V_PRC_DESC   VARCHAR(100) := '产品信息表DWD_PRDKT_INFO表数据插入CRM库';
-  V_PRC_NAME   VARCHAR(64)  := 'PRC_DWD_PRDKT_INFO_INSERT';
+  V_PRC_DESC   VARCHAR(100) := '客户渠道使用DWS_CUST_CHNL_USE表数据插入CRM库';
+  V_PRC_NAME   VARCHAR(64)  := 'PRC_ADS_CUST_CHNL_USE_INSERT';
   V_LOG_MSG    VARCHAR(4000);
   V_LOG_FLG    INTEGER;
   V_LOG_BUTTON INTEGER := 1;
@@ -23,60 +23,55 @@ CREATE OR REPLACE PROCEDURE "crmdm"."prc_dwd_prdkt_info_insert"(v_sysdat varchar
   V_CURR_DATE  DATE;
 
 BEGIN
+
+  IF V_SYSDAT IS NULL OR NOT REGEXP_LIKE(V_SYSDAT, '^[0-9]{8}$') THEN
+    RAISE_APPLICATION_ERROR(-20001, 'V_SYSDAT必须为YYYYMMDD格式');
+  END IF;
+
   V_CURR_DATE := TO_DATE(V_SYSDAT, 'YYYYMMDD');
 
   ------------------------------------------------------------------
-  -- 1. 第1步：删除CRM库产品信息表数据(该表无DATA_DATE字段,删除全量数据)
+  -- 1. 第1步：清空CRM库客户渠道使用数据
   ------------------------------------------------------------------
   V_NO_ID    := '1';
   V_BGN_DATE := SYSDATE;
-  DELETE FROM CRM.PRDKT_INFO WHERE 1=1;
-  COMMIT;
+  EXECUTE IMMEDIATE 'TRUNCATE TABLE CRM.CUST_CHNL_USE_B';
+
   OUTCDE      := 0;
   V_END_DATE  := SYSDATE;
   V_DURA_DATE := TRUNC((V_END_DATE - V_BGN_DATE) * 24 * 60 * 60);
-  V_LOG_MSG   := '第1步：删除CRM库产品信息表数据（该表无DATA_DATE字段，删除全量数据）';
+  V_LOG_MSG   := '第1步：清空CRM库客户渠道使用数据';
   V_LOG_FLG   := OUTCDE;
   SYS_PRC_STEP_LOGS(V_SYSDAT, V_PRC_NAME, V_PRC_DESC, V_NO_ID, V_BGN_DATE, V_END_DATE, V_DURA_DATE, V_LOG_MSG, V_LOG_FLG, V_LOG_BUTTON);
   COMMIT;
 
   ------------------------------------------------------------------
-  -- 2. CRMDM库产品信息表数据插入CRM库
+  -- 2. CRMDM库客户渠道使用数据插入CRM库
   ------------------------------------------------------------------
   V_NO_ID    := '2';
   V_BGN_DATE := SYSDATE;
-  INSERT INTO CRM.PRDKT_INFO
-    (PRDKT_ID,-- 产品编号
-     PRDKT_NAME,-- 产品名称
-     PRDKT_CATE_BIG,-- 产品大类
-     BGN_DATE,-- 开始日期
-     END_DATE,-- 结束日期
-     PRDKT_LINE,-- 产品条线
-     SUP_PRDKT_ID,-- 上级产品编号
-     MDL_BIZ_RATE_FEE,-- 中间业务费率
-     PRDKT_RATE,-- 产品利率
-     SYS_SRC,-- 系统来源
-     PRDKT_STATE,-- 产品状态(在售/停售)
-     PERSN_LEGAL_BK_CODE -- 法人行号
+  INSERT INTO CRM.CUST_CHNL_USE_B
+    (PK_ID,-- 主键
+     PERSN_LEGAL_BK_CODE,-- 法人行号
+     CUST_ID,-- 客户编号
+     STATIS_TYP,-- 统计口径1-全口径 2-动账口径
+     CHNL_CATE,-- 渠道种类 1-手机银行、2-网上银行、3-电话银行、4-微信银行、5-三方支付、6-智能终端-无、8-柜面,统计近三个月使用情况
+     CHNL_NAME,-- 渠道名称
+     USE_CNT-- 使用次数
     )
-    SELECT PRDKT_ID,-- 产品编号
-       PRDKT_NAME,-- 产品名称
-       PRDKT_CATE_BIG,-- 产品大类
-       BGN_DATE,-- 开始日期
-       END_DATE,-- 结束日期
-       PRDKT_LINE,-- 产品条线
-       SUP_PRDKT_ID,-- 上级产品编号
-       MDL_BIZ_RATE_FEE,-- 中间业务费率
-       PRDKT_RATE,-- 产品利率
-       SYS_SRC,-- 系统来源
-       PRDKT_STATE,-- 产品状态(在售/停售)
-       PERSN_LEGAL_BK_CODE -- 法人行号
-      FROM DWD_PRDKT_INFO A;
+    SELECT PK_ID,-- 主键
+       PERSN_LEGAL_BK_CODE,-- 法人行号
+       CUST_ID,-- 客户编号
+       STATIS_TYP,-- 统计口径1-全口径 2-动账口径
+       CHNL_CATE,-- 渠道种类 1-手机银行、2-网上银行、3-电话银行、4-微信银行、5-三方支付、6-智能终端-无、8-柜面,统计近三个月使用情况
+       CHNL_NAME,-- 渠道名称
+       USE_CNT-- 使用次数
+      FROM DWS_CUST_CHNL_USE A;
   COMMIT;
   OUTCDE      := 0;
   V_END_DATE  := SYSDATE;
   V_DURA_DATE := TRUNC((V_END_DATE - V_BGN_DATE) * 24 * 60 * 60);
-  V_LOG_MSG   := '第2步：CRMDM库产品信息表数据插入CRM库';
+  V_LOG_MSG   := '第2步：CRMDM库客户渠道使用数据插入CRM库';
   V_LOG_FLG   := OUTCDE;
   SYS_PRC_STEP_LOGS(V_SYSDAT, V_PRC_NAME, V_PRC_DESC, V_NO_ID, V_BGN_DATE, V_END_DATE, V_DURA_DATE, V_LOG_MSG, V_LOG_FLG, V_LOG_BUTTON);
   COMMIT;

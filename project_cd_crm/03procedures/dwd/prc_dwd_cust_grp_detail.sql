@@ -29,6 +29,11 @@ CREATE OR REPLACE PROCEDURE "crmdm"."prc_dwd_cust_grp_detail"(v_sysdat varchar, 
   V_SQL			VARCHAR(4000);
   
 BEGIN
+
+  IF V_SYSDAT IS NULL OR NOT REGEXP_LIKE(V_SYSDAT, '^[0-9]{8}$') THEN
+    RAISE_APPLICATION_ERROR(-20001, 'V_SYSDAT必须为YYYYMMDD格式');
+  END IF;
+
   V_CURR_DATE := TO_DATE(V_SYSDAT, 'YYYYMMDD');
   
   ------------------------------------------------------------------

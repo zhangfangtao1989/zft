@@ -23,6 +23,11 @@ CREATE OR REPLACE PROCEDURE "crmdm"."prc_ads_report_0001_insert"(v_sysdat varcha
   V_CURR_DATE  DATE;
 
 BEGIN
+
+  IF V_SYSDAT IS NULL OR NOT REGEXP_LIKE(V_SYSDAT, '^[0-9]{8}$') THEN
+    RAISE_APPLICATION_ERROR(-20001, 'V_SYSDAT必须为YYYYMMDD格式');
+  END IF;
+
   V_CURR_DATE := TO_DATE(V_SYSDAT, 'YYYYMMDD');
 
   ------------------------------------------------------------------

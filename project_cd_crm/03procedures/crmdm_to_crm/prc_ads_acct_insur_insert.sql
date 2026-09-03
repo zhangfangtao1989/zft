@@ -1,7 +1,7 @@
-CREATE OR REPLACE PROCEDURE "crmdm"."prc_dwd_acct_insur_insert"(v_sysdat varchar, outcde OUT integer) AS 
+CREATE OR REPLACE PROCEDURE "crmdm"."prc_ads_acct_insur_insert"(v_sysdat varchar, outcde OUT integer) AS 
   ------------------------------------------------------------------
   /* -- 作业名称: 保险账户信息 DWD_ACCT_INSUR表数据插入CRM库
-  -- 作业编号: PRC_DWD_ACCT_INSUR_INSERT
+  -- 作业编号: PRC_ADS_ACCT_INSUR_INSERT
   -- 处理周期: 每日
   -- 来源表: DWD_ACCT_INSUR
   -- 目标表: ACCT_INSUR_B
@@ -12,7 +12,7 @@ CREATE OR REPLACE PROCEDURE "crmdm"."prc_dwd_acct_insur_insert"(v_sysdat varchar
   */
   ------------------------------------------------------------------
   V_PRC_DESC   VARCHAR(100) := '保险账户信息DWD_ACCT_INSUR表数据插入CRM库';
-  V_PRC_NAME   VARCHAR(64)  := 'PRC_DWD_ACCT_INSUR_INSERT';
+  V_PRC_NAME   VARCHAR(64)  := 'PRC_ADS_ACCT_INSUR_INSERT';
   V_LOG_MSG    VARCHAR(4000);
   V_LOG_FLG    INTEGER;
   V_LOG_BUTTON INTEGER := 1;
@@ -23,6 +23,11 @@ CREATE OR REPLACE PROCEDURE "crmdm"."prc_dwd_acct_insur_insert"(v_sysdat varchar
   V_CURR_DATE  DATE;
 
 BEGIN
+
+  IF V_SYSDAT IS NULL OR NOT REGEXP_LIKE(V_SYSDAT, '^[0-9]{8}$') THEN
+    RAISE_APPLICATION_ERROR(-20001, 'V_SYSDAT必须为YYYYMMDD格式');
+  END IF;
+
   V_CURR_DATE := TO_DATE(V_SYSDAT, 'YYYYMMDD');
 
   ------------------------------------------------------------------

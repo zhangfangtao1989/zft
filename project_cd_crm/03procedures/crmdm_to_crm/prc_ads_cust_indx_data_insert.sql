@@ -1,18 +1,18 @@
-CREATE OR REPLACE PROCEDURE "crmdm"."prc_dwd_cust_indiv_crdt_insert"(v_sysdat varchar, outcde OUT integer) AS 
+CREATE OR REPLACE PROCEDURE "crmdm"."prc_ads_cust_indx_data_insert"(v_sysdat varchar, outcde OUT integer) AS 
   ------------------------------------------------------------------
-  /* -- 作业名称: 客户授信信息表 DWD_CUST_INDIV_CRDT表数据插入CRM库
-  -- 作业编号: PRC_DWD_CUST_INDIV_CRDT_INSERT
+  /* -- 作业名称: 客户标签简表 DWS_CUST_INDX_DATA表数据插入CRM库
+  -- 作业编号: PRC_ADS_CUST_INDX_DATA_INSERT
   -- 处理周期: 每日
-  -- 来源表: DWD_CUST_INDIV_CRDT
-  -- 目标表: CUST_INDIV_CRDT_B
-  -- 数据处理: 全量
+  -- 来源表: DWS_CUST_INDX_DATA
+  -- 目标表: CUST_INDX_DATA
+  -- 数据处理: 增量
   -- AUTHOR: 张方涛
   -- CREATE_DATE: 20260827
   -- 适配数据库: Kingbase/Oracle兼容模式
   */
   ------------------------------------------------------------------
-  V_PRC_DESC   VARCHAR(100) := '客户授信信息表DWD_CUST_INDIV_CRDT表数据插入CRM库';
-  V_PRC_NAME   VARCHAR(64)  := 'PRC_DWD_CUST_INDIV_CRDT_INSERT';
+  V_PRC_DESC   VARCHAR(100) := '客户标签简表DWS_CUST_INDX_DATA表数据插入CRM库';
+  V_PRC_NAME   VARCHAR(64)  := 'PRC_ADS_CUST_INDX_DATA_INSERT';
   V_LOG_MSG    VARCHAR(4000);
   V_LOG_FLG    INTEGER;
   V_LOG_BUTTON INTEGER := 1;
@@ -23,54 +23,61 @@ CREATE OR REPLACE PROCEDURE "crmdm"."prc_dwd_cust_indiv_crdt_insert"(v_sysdat va
   V_CURR_DATE  DATE;
 
 BEGIN
+
+  IF V_SYSDAT IS NULL OR NOT REGEXP_LIKE(V_SYSDAT, '^[0-9]{8}$') THEN
+    RAISE_APPLICATION_ERROR(-20001, 'V_SYSDAT必须为YYYYMMDD格式');
+  END IF;
+
   V_CURR_DATE := TO_DATE(V_SYSDAT, 'YYYYMMDD');
 
   ------------------------------------------------------------------
-  -- 1. 第1步：清空CRM库客户授信信息表数据
+  -- 1. 第1步：删除CRM库客户标签简表当日数据
   ------------------------------------------------------------------
   V_NO_ID    := '1';
   V_BGN_DATE := SYSDATE;
-  EXECUTE IMMEDIATE 'TRUNCATE TABLE CRM.CUST_INDIV_CRDT_B';
-
+  DELETE FROM CRM.CUST_INDX_DATA WHERE DATA_DATE = V_SYSDAT;
+  COMMIT;
   OUTCDE      := 0;
   V_END_DATE  := SYSDATE;
   V_DURA_DATE := TRUNC((V_END_DATE - V_BGN_DATE) * 24 * 60 * 60);
-  V_LOG_MSG   := '第1步：清空CRM库客户授信信息表数据';
+  V_LOG_MSG   := '第1步：删除CRM库客户标签简表当日数据';
   V_LOG_FLG   := OUTCDE;
   SYS_PRC_STEP_LOGS(V_SYSDAT, V_PRC_NAME, V_PRC_DESC, V_NO_ID, V_BGN_DATE, V_END_DATE, V_DURA_DATE, V_LOG_MSG, V_LOG_FLG, V_LOG_BUTTON);
   COMMIT;
 
   ------------------------------------------------------------------
-  -- 2. CRMDM库客户授信信息表数据插入CRM库
+  -- 2. CRMDM库客户标签简表数据插入CRM库
   ------------------------------------------------------------------
   V_NO_ID    := '2';
   V_BGN_DATE := SYSDATE;
-  INSERT INTO CRM.CUST_INDIV_CRDT_B
-    (CUST_ID,-- 客户编号
-     CUST_NAME,-- 客户名称
-     CRDT_AGRE_NO,-- 授信协议号
-     CRDT_AGRE_TYP,-- 授信协议类型
-     CRDT_TTL_LMT,-- 授信额度
-     BGN_DATE,-- 开始日期
-     EXPR_DATE,-- 到期日期
-     CRDT_STATUS,-- 合同状态
-     PERSN_LEGAL_BK_CODE -- 法人行号
+  INSERT INTO CRM.CUST_INDX_DATA
+    (PERSN_LEGAL_BK_CODE,-- 法人行号
+     DATA_DATE,-- 数据日期
+     CUST_ID,-- 客户编号
+     ORG_ID,-- 客户归属机构
+     INDX_TYP,-- 指标类别
+     INDX_VALUE,-- 指标值
+     INDX_LAST_VAL,-- 指标上日值
+     INDX_MTH_VAL,-- 指标上月值
+     INDX_QRT_VAL,-- 指标上季值
+     INDX_YR_VAL-- 指标上年值
     )
-    SELECT CUST_ID,-- 客户编号
-       CUST_NAME,-- 客户名称
-       CRDT_AGRE_NO,-- 授信协议号
-       CRDT_AGRE_TYP,-- 授信协议类型
-       CRDT_TTL_LMT,-- 授信额度
-       BGN_DATE,-- 开始日期
-       EXPR_DATE,-- 到期日期
-       CRDT_STATUS,-- 合同状态
-       PERSN_LEGAL_BK_CODE -- 法人行号
-      FROM DWD_CUST_INDIV_CRDT A;
+    SELECT PERSN_LEGAL_BK_CODE,-- 法人行号
+       DATA_DATE,-- 数据日期
+       CUST_ID,-- 客户编号
+       ORG_ID,-- 客户归属机构
+       INDX_TYP,-- 指标类别
+       INDX_VALUE,-- 指标值
+       INDX_LAST_VAL,-- 指标上日值
+       INDX_MTH_VAL,-- 指标上月值
+       INDX_QRT_VAL,-- 指标上季值
+       INDX_YR_VAL-- 指标上年值
+      FROM DWS_CUST_INDX_DATA A;
   COMMIT;
   OUTCDE      := 0;
   V_END_DATE  := SYSDATE;
   V_DURA_DATE := TRUNC((V_END_DATE - V_BGN_DATE) * 24 * 60 * 60);
-  V_LOG_MSG   := '第2步：CRMDM库客户授信信息表数据插入CRM库';
+  V_LOG_MSG   := '第2步：CRMDM库客户标签简表数据插入CRM库';
   V_LOG_FLG   := OUTCDE;
   SYS_PRC_STEP_LOGS(V_SYSDAT, V_PRC_NAME, V_PRC_DESC, V_NO_ID, V_BGN_DATE, V_END_DATE, V_DURA_DATE, V_LOG_MSG, V_LOG_FLG, V_LOG_BUTTON);
   COMMIT;
